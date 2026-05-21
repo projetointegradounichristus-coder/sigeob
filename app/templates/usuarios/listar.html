@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block titulo %}Usuários - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <div class="pagina-cabecalho-flex">
+            <div>
+                <span class="secao-etiqueta">Área administrativa</span>
+                <h1 class="pagina-titulo">Gestão de usuários</h1>
+                <p class="pagina-subtitulo">Cadastre e gerencie alunos e professores da escola.</p>
+            </div>
+            <a href="{{ url_for('usuarios.novo') }}" class="botao botao-primario">
+                <i class="ph ph-plus"></i>
+                Novo usuário
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container">
+
+        {# ===== Cards de estatísticas ===== #}
+        <div class="grade-stats">
+            <div class="card-stat">
+                <div class="card-stat-icone card-stat-icone-azul">
+                    <i class="ph-fill ph-student"></i>
+                </div>
+                <div>
+                    <small>Alunos cadastrados</small>
+                    <h3>{{ total_alunos }}</h3>
+                </div>
+            </div>
+
+            <div class="card-stat">
+                <div class="card-stat-icone card-stat-icone-laranja">
+                    <i class="ph-fill ph-graduation-cap"></i>
+                </div>
+                <div>
+                    <small>Professores</small>
+                    <h3>{{ total_professores }}</h3>
+                </div>
+            </div>
+
+            <div class="card-stat">
+                <div class="card-stat-icone card-stat-icone-verde">
+                    <i class="ph-fill ph-users"></i>
+                </div>
+                <div>
+                    <small>Total de usuários</small>
+                    <h3>{{ total_alunos + total_professores }}</h3>
+                </div>
+            </div>
+        </div>
+
+        {# ===== Filtros ===== #}
+        <form method="GET" action="{{ url_for('usuarios.listar') }}" class="filtros">
+            <div class="filtros-busca">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" name="busca" value="{{ busca }}"
+                       placeholder="Buscar por nome ou matrícula..." class="filtros-input">
+            </div>
+
+            <select name="tipo" class="filtros-select">
+                <option value="">Todos os tipos</option>
+                <option value="aluno" {% if tipo == 'aluno' %}selected{% endif %}>Alunos</option>
+                <option value="professor" {% if tipo == 'professor' %}selected{% endif %}>Professores</option>
+            </select>
+
+            <button type="submit" class="botao botao-primario">
+                <i class="ph ph-funnel"></i>
+                Filtrar
+            </button>
+
+            {% if busca or tipo %}
+                <a href="{{ url_for('usuarios.listar') }}" class="botao botao-secundario">
+                    <i class="ph ph-x"></i>
+                    Limpar
+                </a>
+            {% endif %}
+        </form>
+
+        {# ===== Tabela de usuários ===== #}
+        {% if usuarios %}
+            <div class="tabela-wrap">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Matrícula</th>
+                            <th>E-mail</th>
+                            <th>Tipo</th>
+                            <th>Status</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>
+                                <div class="tabela-usuario">
+                                    <div class="tabela-avatar">{{ u.nome[0]|upper }}</div>
+                                    <strong>{{ u.nome }}</strong>
+                                </div>
+                            </td>
+                            <td><code>{{ u.matricula }}</code></td>
+                            <td>{{ u.email or '—' }}</td>
+                            <td>
+                                {% if u.is_professor() %}
+                                    <span class="etiqueta etiqueta-laranja">
+                                        <i class="ph-fill ph-graduation-cap"></i> Professor
+                                    </span>
+                                {% else %}
+                                    <span class="etiqueta etiqueta-azul">
+                                        <i class="ph-fill ph-student"></i> Aluno
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if u.ativo %}
+                                    <span class="etiqueta etiqueta-verde">Ativo</span>
+                                {% else %}
+                                    <span class="etiqueta etiqueta-cinza">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="acoes-tabela">
+                                    <a href="{{ url_for('usuarios.editar', usuario_id=u.id) }}"
+                                       class="btn-icone" title="Editar">
+                                        <i class="ph ph-pencil-simple"></i>
+                                    </a>
+
+                                    {% if u.id != current_user.id %}
+                                        <form method="POST"
+                                              action="{{ url_for('usuarios.alternar_ativo', usuario_id=u.id) }}"
+                                              style="display:inline">
+                                            <button type="submit" class="btn-icone"
+                                                    title="{{ 'Desativar' if u.ativo else 'Ativar' }}">
+                                                {% if u.ativo %}
+                                                    <i class="ph ph-toggle-right"></i>
+                                                {% else %}
+                                                    <i class="ph ph-toggle-left"></i>
+                                                {% endif %}
+                                            </button>
+                                        </form>
+
+                                        <form method="POST"
+                                              action="{{ url_for('usuarios.excluir', usuario_id=u.id) }}"
+                                              style="display:inline"
+                                              onsubmit="return confirm('Tem certeza que deseja excluir {{ u.nome }}?');">
+                                            <button type="submit" class="btn-icone btn-icone-perigo" title="Excluir">
+                                                <i class="ph ph-trash"></i>
+                                            </button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="estado-vazio">
+                <i class="ph ph-users"></i>
+                <h3>Nenhum usuário encontrado</h3>
+                {% if busca or tipo %}
+                    <p>Tente ajustar os filtros ou limpar a busca.</p>
+                {% else %}
+                    <p>Comece cadastrando o primeiro usuário do sistema.</p>
+                    <a href="{{ url_for('usuarios.novo') }}" class="botao botao-primario">
+                        <i class="ph ph-plus"></i>
+                        Cadastrar usuário
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

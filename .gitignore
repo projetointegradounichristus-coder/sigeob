@@ -1,0 +1,53 @@
+# ========================================
+# Python
+# ========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+
+# ========================================
+# Ambiente virtual
+# ========================================
+venv/
+env/
+.venv/
+.env/
+
+# ========================================
+# Variáveis de ambiente (contém senhas!)
+# ========================================
+.env
+instance/
+
+# ========================================
+# IDEs
+# ========================================
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# ========================================
+# Uploads de usuários (não versionar arquivos enviados)
+# ========================================
+app/static/uploads/livros/*
+app/static/uploads/capas/*
+!app/static/uploads/livros/.gitkeep
+!app/static/uploads/capas/.gitkeep
+
+# ========================================
+# Migrations (opcional — times geralmente versionam)
+# ========================================
+# migrations/
+
+# ========================================
+# Sistema operacional
+# ========================================
+.DS_Store
+Thumbs.db

@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    {% if modo == 'novo' %}Novo usuário{% else %}Editar usuário{% endif %} - SIGEOB
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <a href="{{ url_for('usuarios.listar') }}" class="breadcrumb-voltar">
+            <i class="ph ph-arrow-left"></i> Voltar para usuários
+        </a>
+        <h1 class="pagina-titulo">
+            {% if modo == 'novo' %}
+                Cadastrar novo usuário
+            {% else %}
+                Editar usuário
+            {% endif %}
+        </h1>
+        <p class="pagina-subtitulo">
+            {% if modo == 'novo' %}
+                Preencha os dados abaixo para cadastrar um aluno ou professor.
+            {% else %}
+                Atualize as informações do usuário.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container container-estreito">
+        <div class="card-secao">
+            <form method="POST" class="formulario">
+
+                <div class="campo">
+                    <label for="nome" class="campo-label">Nome completo</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-user campo-icone"></i>
+                        <input type="text" id="nome" name="nome"
+                               value="{{ dados.nome or '' }}"
+                               class="campo-input" required autofocus>
+                    </div>
+                </div>
+
+                <div class="grade-2">
+                    <div class="campo">
+                        <label for="matricula" class="campo-label">Matrícula</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-identification-card campo-icone"></i>
+                            <input type="text" id="matricula" name="matricula"
+                                   value="{{ dados.matricula or '' }}"
+                                   class="campo-input"
+                                   inputmode="numeric"
+                                   required>
+                        </div>
+                        <small class="campo-ajuda">Apenas números (4 a 20 dígitos)</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="email" class="campo-label">
+                            E-mail <span class="campo-opcional">(opcional)</span>
+                        </label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-envelope campo-icone"></i>
+                            <input type="email" id="email" name="email"
+                                   value="{{ dados.email or '' }}"
+                                   class="campo-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label class="campo-label">Tipo de usuário</label>
+                    <div class="radio-grupo">
+                        <label class="radio-card">
+                            <input type="radio" name="tipo" value="aluno"
+                                   {% if dados.tipo != 'professor' %}checked{% endif %}>
+                            <div class="radio-card-conteudo">
+                                <i class="ph-fill ph-student"></i>
+                                <strong>Aluno</strong>
+                                <small>Pode consultar e ler livros</small>
+                            </div>
+                        </label>
+
+                        <label class="radio-card">
+                            <input type="radio" name="tipo" value="professor"
+                                   {% if dados.tipo == 'professor' %}checked{% endif %}>
+                            <div class="radio-card-conteudo">
+                                <i class="ph-fill ph-graduation-cap"></i>
+                                <strong>Professor</strong>
+                                <small>Pode gerenciar livros e usuários</small>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="senha" class="campo-label">
+                        {% if modo == 'novo' %}
+                            Senha
+                        {% else %}
+                            Nova senha <span class="campo-opcional">(deixe em branco para não alterar)</span>
+                        {% endif %}
+                    </label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-lock campo-icone"></i>
+                        <input type="password" id="senha" name="senha"
+                               class="campo-input"
+                               {% if modo == 'novo' %}required{% endif %}>
+                        <button type="button" class="campo-olho" data-alvo="senha" aria-label="Mostrar">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+
+                    <div class="senha-requisitos" id="senha-requisitos">
+                        <small class="senha-titulo">A senha deve conter:</small>
+                        <ul class="senha-lista">
+                            <li data-regra="tamanho">
+                                <i class="ph ph-circle"></i> No mínimo 8 caracteres
+                            </li>
+                            <li data-regra="maiuscula">
+                                <i class="ph ph-circle"></i> Uma letra maiúscula
+                            </li>
+                            <li data-regra="minuscula">
+                                <i class="ph ph-circle"></i> Uma letra minúscula
+                            </li>
+                            <li data-regra="especial">
+                                <i class="ph ph-circle"></i> Um caractere especial
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="formulario-acoes">
+                    <a href="{{ url_for('usuarios.listar') }}" class="botao botao-secundario">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="botao botao-primario">
+                        <i class="ph ph-floppy-disk"></i>
+                        {% if modo == 'novo' %}
+                            Cadastrar usuário
+                        {% else %}
+                            Salvar alterações
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js_extra %}
+<script src="{{ url_for('static', filename='js/senha.js') }}"></script>
+{% endblock %}

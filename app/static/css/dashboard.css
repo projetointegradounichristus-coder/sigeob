@@ -1,0 +1,263 @@
+/* ================================================================
+   SIGEOB - Dashboard de relatórios (Etapa 5)
+   ================================================================ */
+
+
+/* ===== TÍTULOS DE SEÇÃO ===== */
+.dash-secao-titulo {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    font-size: var(--texto-xl);
+    margin-bottom: var(--espaco-5);
+}
+
+.dash-secao-titulo i {
+    color: var(--cor-primaria);
+    font-size: var(--texto-lg);
+}
+
+
+/* ===== CARDS DE TOTAIS ===== */
+.dash-totais {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: var(--espaco-4);
+    margin-bottom: var(--espaco-12);
+}
+
+.dash-card {
+    background-color: var(--cor-fundo-alt);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    padding: var(--espaco-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    transition: all var(--transicao);
+}
+
+.dash-card:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--sombra-md);
+}
+
+.dash-card-icone {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--raio-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+}
+
+.dash-icone-azul    { background-color: #DEEBF7; color: #2D5D8F; }
+.dash-icone-laranja { background-color: #FBEAD9; color: #9C5528; }
+.dash-icone-verde   { background-color: #E0EFE4; color: #3B6348; }
+.dash-icone-roxo    { background-color: #E8E3F3; color: #5B4A8A; }
+.dash-icone-amarelo { background-color: #FAF1DD; color: #9C7B2E; }
+
+.dash-card-info h3 {
+    font-size: var(--texto-3xl);
+    margin: 0;
+    line-height: 1;
+}
+
+.dash-card-info small {
+    color: var(--cor-texto-suave);
+    font-size: var(--texto-xs);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+
+/* ===== GRADE DE BLOCOS ===== */
+.dash-grade {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: var(--espaco-6);
+}
+
+.dash-bloco {
+    background-color: var(--cor-fundo-alt);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    padding: var(--espaco-6);
+}
+
+
+/* ===== GRÁFICO DE BARRAS ===== */
+.grafico {
+    margin-top: var(--espaco-4);
+}
+
+.grafico-barras {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    height: 240px;
+    padding-top: var(--espaco-4);
+}
+
+.grafico-coluna {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaco-2);
+    height: 100%;
+}
+
+.grafico-valor {
+    font-size: var(--texto-sm);
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.grafico-barra-wrap {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+}
+
+.grafico-barra {
+    width: 70%;
+    max-width: 48px;
+    min-height: 4px;
+    background: linear-gradient(180deg, var(--cor-destaque) 0%, var(--cor-primaria) 100%);
+    border-radius: var(--raio-sm) var(--raio-sm) 0 0;
+    transition: height var(--transicao-lenta);
+}
+
+.grafico-coluna:hover .grafico-barra {
+    opacity: 0.85;
+}
+
+.grafico-label {
+    font-size: var(--texto-xs);
+    color: var(--cor-texto-suave);
+    white-space: nowrap;
+}
+
+
+/* ===== RANKING DE ALUNOS ===== */
+.ranking {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin-top: var(--espaco-4);
+}
+
+.ranking-item {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3);
+    border-radius: var(--raio-md);
+    transition: background-color var(--transicao);
+}
+
+.ranking-item:hover {
+    background-color: var(--cor-superficie);
+}
+
+.ranking-posicao {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: var(--cor-superficie);
+    color: var(--cor-texto-suave);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--texto-sm);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.ranking-posicao-1 { background-color: #FAF1DD; color: #9C7B2E; }
+.ranking-posicao-2 { background-color: #EFEFEF; color: #7A7A7A; }
+.ranking-posicao-3 { background-color: #F5E6D8; color: #99632F; }
+
+.ranking-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--cor-primaria) 0%, var(--cor-primaria-hover) 100%);
+    color: var(--cor-fundo-alt);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.ranking-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.ranking-info strong {
+    display: block;
+    font-size: var(--texto-sm);
+    color: var(--cor-texto);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.ranking-info small {
+    color: var(--cor-texto-suave);
+    font-size: var(--texto-xs);
+}
+
+.ranking-medalha {
+    font-size: var(--texto-xl);
+    flex-shrink: 0;
+}
+
+
+/* ===== RESPONSIVIDADE ===== */
+@media (max-width: 1100px) {
+    .dash-totais {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (max-width: 900px) {
+    .dash-grade {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .dash-totais {
+        grid-template-columns: repeat(2, 1fr);
+        gap: var(--espaco-3);
+    }
+
+    .dash-card {
+        padding: var(--espaco-4);
+    }
+
+    .dash-card-info h3 {
+        font-size: var(--texto-2xl);
+    }
+
+    .dash-bloco {
+        padding: var(--espaco-4);
+    }
+
+    .grafico-barras {
+        height: 180px;
+        gap: var(--espaco-1);
+    }
+
+    .grafico-label {
+        font-size: 9px;
+    }
+}

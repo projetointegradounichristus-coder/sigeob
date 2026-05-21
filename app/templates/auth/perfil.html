@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meu perfil - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <span class="secao-etiqueta">Minha conta</span>
+        <h1 class="pagina-titulo">Meu perfil</h1>
+        <p class="pagina-subtitulo">Visualize e edite seus dados pessoais.</p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container container-estreito">
+
+        {# Card com informações básicas #}
+        <div class="perfil-info-card">
+            <div class="perfil-info-avatar">
+                {{ current_user.nome[0]|upper }}
+            </div>
+            <div class="perfil-info-dados">
+                <h2>{{ current_user.nome }}</h2>
+                <p>
+                    {% if current_user.is_professor() %}
+                        <i class="ph-fill ph-graduation-cap"></i> Professor
+                    {% else %}
+                        <i class="ph-fill ph-student"></i> Aluno
+                    {% endif %}
+                    • Matrícula: <strong>{{ current_user.matricula }}</strong>
+                </p>
+                <small>Cadastrado em {{ current_user.data_cadastro.strftime('%d/%m/%Y') }}</small>
+            </div>
+        </div>
+
+        {# ===== Atualizar dados ===== #}
+        <div class="card-secao">
+            <div class="card-secao-cabecalho">
+                <h3><i class="ph ph-user-circle"></i> Dados pessoais</h3>
+                <p>Atualize seu nome e e-mail. A matrícula e o tipo de conta não podem ser alterados por aqui.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.perfil') }}" class="formulario">
+                <input type="hidden" name="acao" value="atualizar_dados">
+
+                <div class="campo">
+                    <label for="nome" class="campo-label">Nome completo</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-user campo-icone"></i>
+                        <input type="text" id="nome" name="nome"
+                               value="{{ current_user.nome }}"
+                               class="campo-input" required>
+                    </div>
+                </div>
+
+                <div class="grade-2">
+                    <div class="campo">
+                        <label class="campo-label">Matrícula</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-identification-card campo-icone"></i>
+                            <input type="text" value="{{ current_user.matricula }}"
+                                   class="campo-input" disabled>
+                        </div>
+                        <small class="campo-ajuda">Não é possível alterar a matrícula.</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="email" class="campo-label">E-mail</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-envelope campo-icone"></i>
+                            <input type="email" id="email" name="email"
+                                   value="{{ current_user.email or '' }}"
+                                   class="campo-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formulario-acoes">
+                    <button type="submit" class="botao botao-primario">
+                        <i class="ph ph-floppy-disk"></i>
+                        Salvar alterações
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {# ===== Trocar senha ===== #}
+        <div class="card-secao">
+            <div class="card-secao-cabecalho">
+                <h3><i class="ph ph-lock"></i> Trocar senha</h3>
+                <p>Para sua segurança, escolha uma senha forte e única.</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.perfil') }}" class="formulario">
+                <input type="hidden" name="acao" value="trocar_senha">
+
+                <div class="campo">
+                    <label for="senha_atual" class="campo-label">Senha atual</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-lock campo-icone"></i>
+                        <input type="password" id="senha_atual" name="senha_atual"
+                               class="campo-input" required>
+                        <button type="button" class="campo-olho" data-alvo="senha_atual" aria-label="Mostrar">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grade-2">
+                    <div class="campo">
+                        <label for="senha_nova" class="campo-label">Nova senha</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-lock-key campo-icone"></i>
+                            <input type="password" id="senha_nova" name="senha_nova"
+                                   class="campo-input" required>
+                            <button type="button" class="campo-olho" data-alvo="senha_nova" aria-label="Mostrar">
+                                <i class="ph ph-eye"></i>
+                            </button>
+                        </div>
+                        <small class="campo-ajuda">Mínimo 8 caracteres, com maiúscula, minúscula e caractere especial.</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="confirmar" class="campo-label">Confirmar nova senha</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-lock-key campo-icone"></i>
+                            <input type="password" id="confirmar" name="confirmar"
+                                   class="campo-input" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="formulario-acoes">
+                    <button type="submit" class="botao botao-primario">
+                        <i class="ph ph-key"></i>
+                        Alterar senha
+                    </button>
+                </div>
+            </form>
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

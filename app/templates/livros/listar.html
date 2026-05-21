@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acervo - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+{# ==================== CABEÇALHO ==================== #}
+<section class="pagina-cabecalho">
+    <div class="container">
+        <div class="pagina-cabecalho-flex">
+            <div>
+                <span class="secao-etiqueta">Biblioteca digital</span>
+                <h1 class="pagina-titulo">Acervo da biblioteca</h1>
+                <p class="pagina-subtitulo">
+                    {{ total_acervo }} {% if total_acervo == 1 %}livro disponível{% else %}livros disponíveis{% endif %}
+                    para leitura.
+                </p>
+            </div>
+            {% if current_user.is_authenticated and current_user.is_professor() %}
+                <a href="{{ url_for('livros.novo') }}" class="botao botao-primario">
+                    <i class="ph ph-plus"></i>
+                    Novo livro
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container">
+
+        {# ===== Barra de pesquisa e filtros ===== #}
+        <form method="GET" action="{{ url_for('livros.listar') }}" class="filtros">
+            <div class="filtros-busca">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" name="busca" value="{{ busca }}"
+                       placeholder="Buscar por título, autor ou categoria..."
+                       class="filtros-input">
+            </div>
+
+            <select name="categoria" class="filtros-select">
+                <option value="">Todas as categorias</option>
+                {% for cat in categorias %}
+                    <option value="{{ cat }}" {% if categoria == cat %}selected{% endif %}>
+                        {{ cat }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <button type="submit" class="botao botao-primario">
+                <i class="ph ph-funnel"></i>
+                Filtrar
+            </button>
+
+            {% if busca or categoria %}
+                <a href="{{ url_for('livros.listar') }}" class="botao botao-secundario">
+                    <i class="ph ph-x"></i>
+                    Limpar
+                </a>
+            {% endif %}
+        </form>
+
+        {# ===== Resultados da busca ===== #}
+        {% if busca or categoria %}
+            <p class="resultado-busca">
+                <i class="ph ph-info"></i>
+                {{ paginacao.total }}
+                {% if paginacao.total == 1 %}resultado encontrado{% else %}resultados encontrados{% endif %}
+                {% if busca %}para "<strong>{{ busca }}</strong>"{% endif %}
+                {% if categoria %}na categoria <strong>{{ categoria }}</strong>{% endif %}
+            </p>
+        {% endif %}
+
+        {# ===== Grade de livros ===== #}
+        {% if livros %}
+            <div class="grade-livros">
+                {% for livro in livros %}
+                    <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="card-livro">
+                        <div class="card-livro-capa">
+                            {% if livro.capa %}
+                                <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                                     alt="Capa de {{ livro.titulo }}">
+                            {% else %}
+                                <div class="card-livro-sem-capa">
+                                    <i class="ph ph-book"></i>
+                                    <span>{{ livro.titulo[:30] }}</span>
+                                </div>
+                            {% endif %}
+
+                            {% if livro.total_avaliacoes() > 0 %}
+                                <div class="card-livro-nota">
+                                    <i class="ph-fill ph-star"></i>
+                                    {{ livro.media_avaliacoes() }}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-livro-info">
+                            <span class="card-livro-categoria">{{ livro.categoria }}</span>
+                            <h3 class="card-livro-titulo">{{ livro.titulo }}</h3>
+                            <p class="card-livro-autor">{{ livro.autor }}</p>
+                        </div>
+                    </a>
+                {% endfor %}
+            </div>
+
+            {# ===== Paginação ===== #}
+            {% if paginacao.pages > 1 %}
+                <nav class="paginacao">
+                    {% if paginacao.has_prev %}
+                        <a href="{{ url_for('livros.listar', pagina=paginacao.prev_num, busca=busca, categoria=categoria) }}"
+                           class="paginacao-botao">
+                            <i class="ph ph-caret-left"></i> Anterior
+                        </a>
+                    {% endif %}
+
+                    <span class="paginacao-info">
+                        Página {{ paginacao.page }} de {{ paginacao.pages }}
+                    </span>
+
+                    {% if paginacao.has_next %}
+                        <a href="{{ url_for('livros.listar', pagina=paginacao.next_num, busca=busca, categoria=categoria) }}"
+                           class="paginacao-botao">
+                            Próxima <i class="ph ph-caret-right"></i>
+                        </a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+
+        {% else %}
+            {# ===== Estado vazio ===== #}
+            <div class="estado-vazio">
+                <i class="ph ph-books"></i>
+                {% if busca or categoria %}
+                    <h3>Nenhum livro encontrado</h3>
+                    <p>Tente ajustar sua busca ou limpar os filtros.</p>
+                    <a href="{{ url_for('livros.listar') }}" class="botao botao-secundario">
+                        <i class="ph ph-arrow-counter-clockwise"></i>
+                        Ver todos os livros
+                    </a>
+                {% else %}
+                    <h3>O acervo ainda está vazio</h3>
+                    {% if current_user.is_authenticated and current_user.is_professor() %}
+                        <p>Cadastre o primeiro livro do acervo.</p>
+                        <a href="{{ url_for('livros.novo') }}" class="botao botao-primario">
+                            <i class="ph ph-plus"></i>
+                            Cadastrar primeiro livro
+                        </a>
+                    {% else %}
+                        <p>Em breve, novos livros serão adicionados.</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+
+    </div>
+</section>
+
+{% endblock %}

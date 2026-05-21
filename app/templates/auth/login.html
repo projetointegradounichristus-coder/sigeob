@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block titulo %}Entrar - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-auth">
+    <div class="auth-container">
+
+        <div class="auth-card">
+            <div class="auth-cabecalho">
+                <div class="auth-icone">
+                    <i class="ph-fill ph-books"></i>
+                </div>
+                <h1 class="auth-titulo">Bem-vindo de volta</h1>
+                <p class="auth-subtitulo">Entre com sua matrícula para acessar a biblioteca</p>
+            </div>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" class="formulario">
+                <div class="campo">
+                    <label for="matricula" class="campo-label">Matrícula</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-identification-card campo-icone"></i>
+                        <input type="text"
+                               id="matricula"
+                               name="matricula"
+                               value="{{ matricula or '' }}"
+                               class="campo-input"
+                               placeholder="Ex: 202412345"
+                               required
+                               autofocus>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="senha" class="campo-label">Senha</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-lock campo-icone"></i>
+                        <input type="password"
+                               id="senha"
+                               name="senha"
+                               class="campo-input"
+                               placeholder="Digite sua senha"
+                               required>
+                        <button type="button" class="campo-olho" data-alvo="senha" aria-label="Mostrar senha">
+                            <i class="ph ph-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="campo-inline">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="lembrar">
+                        <span>Lembrar de mim</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="botao botao-primario botao-bloco">
+                    <i class="ph ph-sign-in"></i>
+                    Entrar
+                </button>
+            </form>
+
+            <div class="auth-rodape">
+                <p>Ainda não tem uma conta?</p>
+                <a href="{{ url_for('auth.cadastro') }}" class="auth-link">Criar conta de aluno</a>
+            </div>
+        </div>
+
+        <div class="auth-decor">
+            <div class="livro-decor-auth livro-auth-1"></div>
+            <div class="livro-decor-auth livro-auth-2"></div>
+            <div class="livro-decor-auth livro-auth-3"></div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

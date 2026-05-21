@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block titulo %}Avaliar: {{ livro.titulo }} - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho pagina-cabecalho-fino">
+    <div class="container">
+        <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="breadcrumb-voltar">
+            <i class="ph ph-arrow-left"></i> Voltar ao livro
+        </a>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container container-estreito">
+
+        <div class="avaliar-card">
+            <div class="avaliar-cabecalho">
+                {% if livro.capa %}
+                    <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                         alt="Capa de {{ livro.titulo }}" class="avaliar-capa">
+                {% else %}
+                    <div class="avaliar-capa avaliar-sem-capa">
+                        <i class="ph ph-book"></i>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <h1 class="avaliar-titulo">
+                        {% if ja_avaliou %}
+                            Você já avaliou este livro
+                        {% else %}
+                            O que você achou do livro?
+                        {% endif %}
+                    </h1>
+                    <p class="avaliar-subtitulo">
+                        <strong>{{ livro.titulo }}</strong> por {{ livro.autor }}
+                    </p>
+                </div>
+            </div>
+
+            {% if ja_avaliou %}
+                {# Já avaliou — mostra mensagem #}
+                <div class="avaliar-ja-feito">
+                    <i class="ph-fill ph-check-circle"></i>
+                    <p>Você já deixou sua avaliação para este livro. Cada usuário pode avaliar apenas uma vez.</p>
+                    <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="botao botao-primario">
+                        Ver o livro
+                    </a>
+                </div>
+            {% else %}
+                {# Formulário de avaliação #}
+                <form method="POST" class="formulario avaliar-form">
+
+                    <div class="campo avaliar-campo-estrelas">
+                        <label class="campo-label">Sua nota</label>
+                        <p class="avaliar-ajuda">Toque nas estrelas para dar sua nota de 1 a 5.</p>
+
+                        <div class="estrelas-input" id="estrelas-input">
+                            {% for i in range(1, 6) %}
+                                <button type="button" class="estrela-btn" data-valor="{{ i }}" aria-label="{{ i }} estrelas">
+                                    <i class="ph ph-star"></i>
+                                </button>
+                            {% endfor %}
+                        </div>
+
+                        <input type="hidden" name="nota" id="nota-valor" value="">
+                        <p class="estrelas-feedback" id="estrelas-feedback">Selecione uma nota</p>
+                    </div>
+
+                    <div class="campo">
+                        <label for="comentario" class="campo-label">
+                            Comentário <span class="campo-opcional">(opcional)</span>
+                        </label>
+                        <textarea id="comentario" name="comentario"
+                                  class="campo-input campo-textarea"
+                                  rows="5"
+                                  placeholder="Compartilhe o que você achou do livro..."></textarea>
+                    </div>
+
+                    <div class="formulario-acoes">
+                        <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="botao botao-secundario">
+                            Cancelar
+                        </a>
+                        <button type="submit" class="botao botao-primario" id="btn-enviar-avaliacao" disabled>
+                            <i class="ph ph-paper-plane-right"></i>
+                            Enviar avaliação
+                        </button>
+                    </div>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js_extra %}
+<script src="{{ url_for('static', filename='js/avaliacao.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block titulo %}Dashboard - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <span class="secao-etiqueta">Área administrativa</span>
+        <h1 class="pagina-titulo">Dashboard de relatórios</h1>
+        <p class="pagina-subtitulo">
+            Acompanhe o uso da biblioteca digital pela comunidade escolar.
+        </p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container">
+
+        {# ===== TOTAIS GERAIS ===== #}
+        <h2 class="dash-secao-titulo">
+            <i class="ph-fill ph-chart-bar"></i>
+            Visão geral
+        </h2>
+
+        <div class="dash-totais">
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-azul">
+                    <i class="ph-fill ph-books"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.livros }}</h3>
+                    <small>Livros no acervo</small>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-laranja">
+                    <i class="ph-fill ph-student"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.alunos }}</h3>
+                    <small>Alunos cadastrados</small>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-verde">
+                    <i class="ph-fill ph-graduation-cap"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.professores }}</h3>
+                    <small>Professores</small>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-roxo">
+                    <i class="ph-fill ph-book-open"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.acessos }}</h3>
+                    <small>Acessos a livros</small>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-amarelo">
+                    <i class="ph-fill ph-star"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.avaliacoes }}</h3>
+                    <small>Avaliações feitas</small>
+                </div>
+            </div>
+
+            <div class="dash-card">
+                <div class="dash-card-icone dash-icone-verde">
+                    <i class="ph-fill ph-check-circle"></i>
+                </div>
+                <div class="dash-card-info">
+                    <h3>{{ totais.finalizados }}</h3>
+                    <small>Leituras concluídas</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="dash-grade">
+
+            {# ===== GRÁFICO DE ACESSOS ===== #}
+            <div class="dash-bloco">
+                <h2 class="dash-secao-titulo">
+                    <i class="ph-fill ph-chart-line-up"></i>
+                    Acessos nos últimos 7 dias
+                </h2>
+
+                <div class="grafico">
+                    {% if totais.acessos > 0 %}
+                        <div class="grafico-barras">
+                            {% for i in range(grafico.labels|length) %}
+                                {% set valor = grafico.valores[i] %}
+                                {% set altura = (valor / grafico.maximo * 100) if grafico.maximo > 0 else 0 %}
+                                <div class="grafico-coluna">
+                                    <div class="grafico-valor">{{ valor }}</div>
+                                    <div class="grafico-barra-wrap">
+                                        <div class="grafico-barra"
+                                             style="height: {{ altura }}%"
+                                             title="{{ valor }} acessos">
+                                        </div>
+                                    </div>
+                                    <div class="grafico-label">{{ grafico.labels[i] }}</div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="estado-vazio-mini">
+                            <i class="ph ph-chart-line"></i>
+                            <p>Ainda não há acessos registrados. O gráfico será preenchido conforme os alunos lerem os livros.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {# ===== ALUNOS MAIS ATIVOS ===== #}
+            <div class="dash-bloco">
+                <h2 class="dash-secao-titulo">
+                    <i class="ph-fill ph-trophy"></i>
+                    Alunos mais ativos
+                </h2>
+
+                {% if alunos_ativos %}
+                    <div class="ranking">
+                        {% for item in alunos_ativos %}
+                            <div class="ranking-item">
+                                <div class="ranking-posicao ranking-posicao-{{ loop.index }}">
+                                    {{ loop.index }}
+                                </div>
+                                <div class="ranking-avatar">
+                                    {{ item.usuario.nome[0]|upper }}
+                                </div>
+                                <div class="ranking-info">
+                                    <strong>{{ item.usuario.nome }}</strong>
+                                    <small>
+                                        {{ item.acessos }}
+                                        {% if item.acessos == 1 %}acesso{% else %}acessos{% endif %}
+                                        • {{ item.finalizados }}
+                                        {% if item.finalizados == 1 %}concluído{% else %}concluídos{% endif %}
+                                    </small>
+                                </div>
+                                <div class="ranking-medalha">
+                                    {% if loop.index == 1 %}
+                                        <i class="ph-fill ph-medal" style="color:#F5C842"></i>
+                                    {% elif loop.index == 2 %}
+                                        <i class="ph-fill ph-medal" style="color:#C0C0C0"></i>
+                                    {% elif loop.index == 3 %}
+                                        <i class="ph-fill ph-medal" style="color:#CD7F32"></i>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="estado-vazio-mini">
+                        <i class="ph ph-users"></i>
+                        <p>Nenhum aluno acessou livros ainda. Conforme os alunos lerem, o ranking aparecerá aqui.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

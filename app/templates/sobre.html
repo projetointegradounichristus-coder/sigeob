@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block titulo %}Sobre o SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <span class="secao-etiqueta">Sobre o projeto</span>
+        <h1 class="pagina-titulo">Uma biblioteca pensada para a escola pública.</h1>
+        <p class="pagina-subtitulo">
+            Democratizar o acesso à leitura e modernizar a gestão do acervo escolar.
+        </p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container container-estreito">
+        <div class="texto-longo">
+            <h2>O problema que queremos resolver</h2>
+            <p>
+                Segundo dados do Ministério da Educação divulgados em 2025, cerca de
+                <strong>63% das escolas públicas brasileiras não contam com biblioteca</strong>.
+                Quando existem, muitas vezes estão desatualizadas e com acervo insuficiente
+                para atender a demanda dos alunos.
+            </p>
+            <p>
+                A ausência de um sistema digital de gerenciamento bibliográfico impede que
+                professores e alunos acessem, reservem e consultem livros de forma prática.
+                O processo manual gera extravios, falta de controle e desmotiva o hábito
+                da leitura.
+            </p>
+
+            <h2>Nossa proposta</h2>
+            <p>
+                O SIGEOB é um sistema web que digitaliza e organiza o acervo da escola,
+                permitindo que alunos e professores consultem, leiam e avaliem livros
+                remotamente. Uma plataforma simples, acessível e construída especificamente
+                para o contexto da educação pública.
+            </p>
+
+            <h2>Tecnologias utilizadas</h2>
+            <ul class="lista-tecnologias">
+                <li><strong>Back-end:</strong> Python + Flask</li>
+                <li><strong>Front-end:</strong> HTML, CSS e JavaScript</li>
+                <li><strong>Banco de dados:</strong> PostgreSQL</li>
+                <li><strong>Controle de versão:</strong> Git + GitHub</li>
+            </ul>
+
+            <h2>Projeto acadêmico</h2>
+            <p>
+                Este sistema está sendo desenvolvido como Projeto Integrador do curso de
+                <strong>Análise e Desenvolvimento de Sistemas</strong> do
+                <strong>Centro Universitário Christus</strong>, em Fortaleza-CE,
+                por <strong>Daniel Nogueira Brayner</strong>, em 2026.
+            </p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

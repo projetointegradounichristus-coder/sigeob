@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block titulo %}{{ livro.titulo }} - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho pagina-cabecalho-fino">
+    <div class="container">
+        <a href="{{ url_for('livros.listar') }}" class="breadcrumb-voltar">
+            <i class="ph ph-arrow-left"></i> Voltar para o acervo
+        </a>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container">
+        <div class="detalhe-livro">
+
+            {# ===== Capa ===== #}
+            <div class="detalhe-livro-capa">
+                {% if livro.capa %}
+                    <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                         alt="Capa de {{ livro.titulo }}">
+                {% else %}
+                    <div class="detalhe-livro-sem-capa">
+                        <i class="ph ph-book"></i>
+                    </div>
+                {% endif %}
+            </div>
+
+            {# ===== Informações ===== #}
+            <div class="detalhe-livro-info">
+                <span class="card-livro-categoria">{{ livro.categoria }}</span>
+
+                <h1 class="detalhe-livro-titulo">{{ livro.titulo }}</h1>
+                <p class="detalhe-livro-autor">por <strong>{{ livro.autor }}</strong></p>
+
+                {# Avaliação média #}
+                {% if livro.total_avaliacoes() > 0 %}
+                    <div class="detalhe-livro-avaliacao">
+                        <div class="estrelas-display">
+                            {% set media = livro.media_avaliacoes() %}
+                            {% for i in range(1, 6) %}
+                                {% if i <= media %}
+                                    <i class="ph-fill ph-star"></i>
+                                {% else %}
+                                    <i class="ph ph-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <span>
+                            <strong>{{ media }}</strong>
+                            ({{ livro.total_avaliacoes() }}
+                            {% if livro.total_avaliacoes() == 1 %}avaliação{% else %}avaliações{% endif %})
+                        </span>
+                    </div>
+                {% else %}
+                    <p class="detalhe-livro-sem-avaliacao">
+                        <i class="ph ph-star"></i> Ainda não há avaliações para este livro.
+                    </p>
+                {% endif %}
+
+                {# Ficha técnica #}
+                <div class="detalhe-livro-ficha">
+                    <div class="ficha-item">
+                        <small>Editora</small>
+                        <strong>{{ livro.editora }}</strong>
+                    </div>
+                    <div class="ficha-item">
+                        <small>Ano</small>
+                        <strong>{{ livro.ano_publicacao }}</strong>
+                    </div>
+                    <div class="ficha-item">
+                        <small>Código</small>
+                        <strong><code>{{ livro.codigo }}</code></strong>
+                    </div>
+                </div>
+
+                {# Descrição #}
+                {% if livro.descricao %}
+                    <div class="detalhe-livro-descricao">
+                        <h3>Sinopse</h3>
+                        <p>{{ livro.descricao }}</p>
+                    </div>
+                {% endif %}
+
+                {# Botões de ação #}
+                <div class="detalhe-livro-acoes">
+                    {% if livro.arquivo_pdf %}
+                        {% if current_user.is_authenticated %}
+                            <a href="{{ url_for('leitura.ler', livro_id=livro.id) }}"
+                               class="botao botao-primario botao-grande">
+                                <i class="ph ph-book-open"></i>
+                                Ler agora
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('auth.login', next=request.path) }}"
+                               class="botao botao-primario botao-grande">
+                                <i class="ph ph-sign-in"></i>
+                                Entre para ler
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <button class="botao botao-secundario botao-grande" disabled>
+                            <i class="ph ph-warning"></i>
+                            Arquivo não disponível
+                        </button>
+                    {% endif %}
+
+                    {% if current_user.is_authenticated and current_user.is_professor() %}
+                        <a href="{{ url_for('livros.editar', livro_id=livro.id) }}"
+                           class="botao botao-secundario">
+                            <i class="ph ph-pencil-simple"></i>
+                            Editar
+                        </a>
+
+                        <form method="POST"
+                              action="{{ url_for('livros.excluir', livro_id=livro.id) }}"
+                              onsubmit="return confirm('Tem certeza que deseja excluir este livro? Esta ação é permanente.');"
+                              style="display:inline">
+                            <button type="submit" class="botao botao-secundario btn-perigo">
+                                <i class="ph ph-trash"></i>
+                                Excluir
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {# ============== SEÇÃO DE AVALIAÇÕES ============== #}
+        {% if livro.avaliacoes %}
+            <div class="secao-avaliacoes">
+                <h2>Avaliações dos leitores</h2>
+
+                {# Resumo com média grande #}
+                <div class="resumo-avaliacoes">
+                    <div class="resumo-nota-grande">{{ livro.media_avaliacoes() }}</div>
+                    <div class="resumo-info">
+                        <div class="estrelas-display">
+                            {% set media = livro.media_avaliacoes() %}
+                            {% for i in range(1, 6) %}
+                                {% if i <= media %}
+                                    <i class="ph-fill ph-star"></i>
+                                {% else %}
+                                    <i class="ph ph-star"></i>
+                                {% endif %}
+                            {% endfor %}
+                        </div>
+                        <small>
+                            Baseado em {{ livro.total_avaliacoes() }}
+                            {% if livro.total_avaliacoes() == 1 %}avaliação{% else %}avaliações{% endif %}
+                        </small>
+                    </div>
+                </div>
+
+                {# Lista de comentários #}
+                <div class="lista-avaliacoes">
+                    {% for a in livro.avaliacoes|sort(attribute='data_avaliacao', reverse=true) %}
+                        <div class="avaliacao-item">
+                            <div class="avaliacao-cabecalho">
+                                <div class="avaliacao-usuario">
+                                    <div class="tabela-avatar">{{ a.usuario.nome[0]|upper }}</div>
+                                    <div>
+                                        <strong>{{ a.usuario.nome }}</strong>
+                                        <small>{{ a.data_avaliacao.strftime('%d/%m/%Y') }}</small>
+                                    </div>
+                                </div>
+
+                                <div class="avaliacao-nota">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= a.nota %}
+                                            <i class="ph-fill ph-star"></i>
+                                        {% else %}
+                                            <i class="ph ph-star"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            {% if a.comentario %}
+                                <p class="avaliacao-comentario">{{ a.comentario }}</p>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+{% endblock %}

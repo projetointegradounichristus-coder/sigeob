@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block titulo %}SIGEOB - Biblioteca Virtual da Escola{% endblock %}
+
+{% block conteudo %}
+
+{# ==================== HERO ==================== #}
+<section class="hero">
+    <div class="container hero-conteudo">
+        <div class="hero-texto">
+            <span class="hero-etiqueta">
+                <i class="ph ph-sparkle"></i>
+                Biblioteca Virtual da Escola
+            </span>
+
+            <h1 class="hero-titulo">
+                O conhecimento<br>
+                <em>ao alcance</em> de todos.
+            </h1>
+
+            <p class="hero-descricao">
+                {% if current_user.is_authenticated %}
+                    Olá, {{ current_user.nome.split()[0] }}! Explore nosso acervo digital,
+                    leia seus livros favoritos e continue de onde parou.
+                {% else %}
+                    Acesse, leia e descubra livros da nossa biblioteca digital
+                    de qualquer lugar. Uma plataforma pensada para alunos e professores
+                    que valorizam a leitura.
+                {% endif %}
+            </p>
+
+            <div class="hero-acoes">
+                <a href="{{ url_for('livros.listar') }}" class="botao botao-primario botao-grande">
+                    <i class="ph ph-book-open"></i>
+                    Explorar acervo
+                </a>
+                {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('leitura.meus_livros') }}" class="botao botao-secundario botao-grande">
+                        <i class="ph ph-books"></i>
+                        Meus livros
+                    </a>
+                {% else %}
+                    <a href="{{ url_for('auth.cadastro') }}" class="botao botao-secundario botao-grande">
+                        <i class="ph ph-user-plus"></i>
+                        Criar conta
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="livros-decorativos">
+                <div class="livro-decor livro-1"></div>
+                <div class="livro-decor livro-2"></div>
+                <div class="livro-decor livro-3"></div>
+                <div class="livro-decor livro-4"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ==================== LIVROS EM DESTAQUE ==================== #}
+{% if livros_destaque %}
+<section class="secao">
+    <div class="container">
+        <div class="secao-titulo-area secao-titulo-esquerda">
+            <span class="secao-etiqueta">Mais bem avaliados</span>
+            <h2 class="secao-titulo">Destaques do acervo</h2>
+        </div>
+
+        <div class="grade-livros">
+            {% for livro in livros_destaque %}
+                <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="card-livro">
+                    <div class="card-livro-capa">
+                        {% if livro.capa %}
+                            <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                                 alt="Capa de {{ livro.titulo }}">
+                        {% else %}
+                            <div class="card-livro-sem-capa">
+                                <i class="ph ph-book"></i>
+                                <span>{{ livro.titulo[:30] }}</span>
+                            </div>
+                        {% endif %}
+                        <div class="card-livro-nota">
+                            <i class="ph-fill ph-star"></i>
+                            {{ livro.media_avaliacoes() }}
+                        </div>
+                    </div>
+                    <div class="card-livro-info">
+                        <span class="card-livro-categoria">{{ livro.categoria }}</span>
+                        <h3 class="card-livro-titulo">{{ livro.titulo }}</h3>
+                        <p class="card-livro-autor">{{ livro.autor }}</p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ==================== ADICIONADOS RECENTEMENTE ==================== #}
+{% if livros_recentes %}
+<section class="secao secao-recursos">
+    <div class="container">
+        <div class="secao-titulo-area secao-titulo-esquerda">
+            <span class="secao-etiqueta">Novidades</span>
+            <h2 class="secao-titulo">Adicionados recentemente</h2>
+        </div>
+
+        <div class="grade-livros">
+            {% for livro in livros_recentes %}
+                <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="card-livro">
+                    <div class="card-livro-capa">
+                        {% if livro.capa %}
+                            <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                                 alt="Capa de {{ livro.titulo }}">
+                        {% else %}
+                            <div class="card-livro-sem-capa">
+                                <i class="ph ph-book"></i>
+                                <span>{{ livro.titulo[:30] }}</span>
+                            </div>
+                        {% endif %}
+                        {% if livro.total_avaliacoes() > 0 %}
+                            <div class="card-livro-nota">
+                                <i class="ph-fill ph-star"></i>
+                                {{ livro.media_avaliacoes() }}
+                            </div>
+                        {% endif %}
+                    </div>
+                    <div class="card-livro-info">
+                        <span class="card-livro-categoria">{{ livro.categoria }}</span>
+                        <h3 class="card-livro-titulo">{{ livro.titulo }}</h3>
+                        <p class="card-livro-autor">{{ livro.autor }}</p>
+                    </div>
+                </a>
+            {% endfor %}
+        </div>
+
+        <div class="secao-ver-mais">
+            <a href="{{ url_for('livros.listar') }}" class="botao botao-secundario botao-grande">
+                Ver todos os {{ total_livros }} livros
+                <i class="ph ph-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ==================== ACERVO VAZIO (estado inicial) ==================== #}
+{% if not livros_recentes %}
+<section class="secao">
+    <div class="container">
+        <div class="estado-vazio">
+            <i class="ph ph-books"></i>
+            <h3>O acervo está sendo preparado</h3>
+            <p>Em breve, novos livros estarão disponíveis para leitura.</p>
+            {% if current_user.is_authenticated and current_user.is_professor() %}
+                <a href="{{ url_for('livros.novo') }}" class="botao botao-primario">
+                    <i class="ph ph-plus"></i>
+                    Cadastrar primeiro livro
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{# ==================== RECURSOS ==================== #}
+<section class="secao">
+    <div class="container">
+        <div class="secao-titulo-area">
+            <span class="secao-etiqueta">Como funciona</span>
+            <h2 class="secao-titulo">Recursos da plataforma</h2>
+            <p class="secao-descricao">
+                Tudo que alunos e professores precisam para aproveitar a biblioteca digital.
+            </p>
+        </div>
+
+        <div class="grade-recursos">
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-magnifying-glass"></i>
+                </div>
+                <h3>Pesquisa inteligente</h3>
+                <p>Encontre livros por título, autor ou categoria de forma rápida e intuitiva.</p>
+            </article>
+
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-book-open-text"></i>
+                </div>
+                <h3>Leitura online</h3>
+                <p>Leia livros digitais diretamente no navegador, com progresso salvo automaticamente.</p>
+            </article>
+
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-star"></i>
+                </div>
+                <h3>Avaliações</h3>
+                <p>Avalie os livros que leu e descubra recomendações baseadas em avaliações.</p>
+            </article>
+
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-users-three"></i>
+                </div>
+                <h3>Perfis diferenciados</h3>
+                <p>Áreas exclusivas para alunos e professores, com funcionalidades adequadas a cada perfil.</p>
+            </article>
+
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-shield-check"></i>
+                </div>
+                <h3>Segurança</h3>
+                <p>Dados protegidos conforme a LGPD, com autenticação segura e controle de acessos.</p>
+            </article>
+
+            <article class="card-recurso">
+                <div class="card-recurso-icone">
+                    <i class="ph-duotone ph-device-mobile"></i>
+                </div>
+                <h3>Acessível de qualquer lugar</h3>
+                <p>Interface responsiva que funciona em celulares, tablets e computadores.</p>
+            </article>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

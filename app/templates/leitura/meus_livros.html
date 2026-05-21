@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block titulo %}Meus livros - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <span class="secao-etiqueta">Minha biblioteca</span>
+        <h1 class="pagina-titulo">Meus livros</h1>
+        <p class="pagina-subtitulo">
+            Continue suas leituras de onde parou ou explore livros que você já concluiu.
+        </p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container">
+
+        {# ===== Em leitura ===== #}
+        <div class="meus-livros-secao">
+            <h2 class="meus-livros-titulo">
+                <i class="ph-fill ph-book-open"></i>
+                Continuando a leitura
+                {% if em_leitura %}
+                    <span class="meus-livros-contador">{{ em_leitura|length }}</span>
+                {% endif %}
+            </h2>
+
+            {% if em_leitura %}
+                <div class="grade-livros">
+                    {% for p in em_leitura %}
+                        <div class="card-livro-progresso">
+                            <a href="{{ url_for('livros.detalhes', livro_id=p.livro.id) }}" class="card-livro">
+                                <div class="card-livro-capa">
+                                    {% if p.livro.capa %}
+                                        <img src="{{ url_for('static', filename='uploads/capas/' + p.livro.capa) }}"
+                                             alt="Capa de {{ p.livro.titulo }}">
+                                    {% else %}
+                                        <div class="card-livro-sem-capa">
+                                            <i class="ph ph-book"></i>
+                                            <span>{{ p.livro.titulo[:30] }}</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="card-livro-info">
+                                    <span class="card-livro-categoria">{{ p.livro.categoria }}</span>
+                                    <h3 class="card-livro-titulo">{{ p.livro.titulo }}</h3>
+                                    <p class="card-livro-autor">{{ p.livro.autor }}</p>
+                                </div>
+                            </a>
+
+                            {# Barra de progresso #}
+                            <div class="progresso-mini">
+                                <div class="progresso-mini-info">
+                                    <span>{{ p.percentual() }}% lido</span>
+                                    {% if p.total_paginas %}
+                                        <small>Página {{ p.pagina_atual }} de {{ p.total_paginas }}</small>
+                                    {% else %}
+                                        <small>Página {{ p.pagina_atual }}</small>
+                                    {% endif %}
+                                </div>
+                                <div class="progresso-mini-barra">
+                                    <div class="progresso-mini-preenchimento"
+                                         style="width: {{ p.percentual() }}%"></div>
+                                </div>
+                            </div>
+
+                            <a href="{{ url_for('leitura.ler', livro_id=p.livro.id) }}"
+                               class="botao botao-primario botao-bloco">
+                                <i class="ph ph-play"></i>
+                                Continuar lendo
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="estado-vazio-mini">
+                    <i class="ph ph-book-open"></i>
+                    <p>Você ainda não começou nenhum livro. <a href="{{ url_for('livros.listar') }}">Explore o acervo</a> e comece uma leitura.</p>
+                </div>
+            {% endif %}
+        </div>
+
+        {# ===== Finalizados ===== #}
+        <div class="meus-livros-secao">
+            <h2 class="meus-livros-titulo">
+                <i class="ph-fill ph-check-circle"></i>
+                Livros concluídos
+                {% if finalizados %}
+                    <span class="meus-livros-contador">{{ finalizados|length }}</span>
+                {% endif %}
+            </h2>
+
+            {% if finalizados %}
+                <div class="grade-livros">
+                    {% for p in finalizados %}
+                        <a href="{{ url_for('livros.detalhes', livro_id=p.livro.id) }}" class="card-livro card-livro-finalizado">
+                            <div class="card-livro-capa">
+                                {% if p.livro.capa %}
+                                    <img src="{{ url_for('static', filename='uploads/capas/' + p.livro.capa) }}"
+                                         alt="Capa de {{ p.livro.titulo }}">
+                                {% else %}
+                                    <div class="card-livro-sem-capa">
+                                        <i class="ph ph-book"></i>
+                                        <span>{{ p.livro.titulo[:30] }}</span>
+                                    </div>
+                                {% endif %}
+
+                                <div class="card-livro-selo-finalizado">
+                                    <i class="ph-fill ph-check-circle"></i>
+                                    Concluído
+                                </div>
+                            </div>
+                            <div class="card-livro-info">
+                                <span class="card-livro-categoria">{{ p.livro.categoria }}</span>
+                                <h3 class="card-livro-titulo">{{ p.livro.titulo }}</h3>
+                                <p class="card-livro-autor">{{ p.livro.autor }}</p>
+                            </div>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="estado-vazio-mini">
+                    <i class="ph ph-trophy"></i>
+                    <p>Você ainda não finalizou nenhum livro. Continue lendo para conquistar essa página!</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+{% endblock %}

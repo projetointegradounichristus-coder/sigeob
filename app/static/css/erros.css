@@ -1,0 +1,80 @@
+/* ================================================================
+   SIGEOB - Páginas de erro (404, 500, 403)
+   ================================================================ */
+
+.pagina-erro {
+    min-height: calc(100vh - 80px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--espaco-12) var(--espaco-6);
+}
+
+.erro-conteudo {
+    text-align: center;
+    max-width: 520px;
+    margin: 0 auto;
+    position: relative;
+}
+
+.erro-codigo {
+    font-family: var(--fonte-titulo);
+    font-size: 9rem;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--cor-primaria-clara);
+    letter-spacing: -0.04em;
+    user-select: none;
+}
+
+.erro-icone {
+    font-size: 3.5rem;
+    color: var(--cor-destaque);
+    margin-top: calc(var(--espaco-8) * -1);
+    margin-bottom: var(--espaco-4);
+    display: block;
+    position: relative;
+}
+
+.erro-titulo {
+    font-size: var(--texto-3xl);
+    margin-bottom: var(--espaco-3);
+}
+
+.erro-texto {
+    font-size: var(--texto-base);
+    color: var(--cor-texto-suave);
+    margin-bottom: var(--espaco-8);
+    line-height: 1.7;
+}
+
+.erro-acoes {
+    display: flex;
+    gap: var(--espaco-3);
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+    .erro-codigo {
+        font-size: 6rem;
+    }
+
+    .erro-icone {
+        font-size: 2.5rem;
+        margin-top: calc(var(--espaco-6) * -1);
+    }
+
+    .erro-titulo {
+        font-size: var(--texto-2xl);
+    }
+
+    .erro-acoes {
+        flex-direction: column;
+    }
+
+    .erro-acoes .botao {
+        width: 100%;
+        justify-content: center;
+    }
+}

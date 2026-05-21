@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}Acesso negado - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-erro">
+    <div class="container">
+        <div class="erro-conteudo">
+            <div class="erro-codigo">403</div>
+            <i class="ph ph-lock erro-icone"></i>
+            <h1 class="erro-titulo">Acesso negado</h1>
+            <p class="erro-texto">
+                Você não tem permissão para acessar esta página.
+                Algumas áreas são exclusivas para professores.
+            </p>
+            <div class="erro-acoes">
+                <a href="{{ url_for('principal.home') }}" class="botao botao-primario botao-grande">
+                    <i class="ph ph-house"></i>
+                    Voltar ao início
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

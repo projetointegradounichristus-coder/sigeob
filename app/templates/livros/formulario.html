@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block titulo %}
+    {% if modo == 'novo' %}Novo livro{% else %}Editar livro{% endif %} - SIGEOB
+{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-cabecalho">
+    <div class="container">
+        <a href="{{ url_for('livros.listar') }}" class="breadcrumb-voltar">
+            <i class="ph ph-arrow-left"></i> Voltar para o acervo
+        </a>
+        <h1 class="pagina-titulo">
+            {% if modo == 'novo' %}
+                Cadastrar novo livro
+            {% else %}
+                Editar livro
+            {% endif %}
+        </h1>
+        <p class="pagina-subtitulo">
+            {% if modo == 'novo' %}
+                Preencha os dados abaixo para adicionar um livro ao acervo.
+            {% else %}
+                Atualize as informações do livro.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="secao">
+    <div class="container container-estreito">
+        <div class="card-secao">
+
+            {# IMPORTANTE: enctype=multipart/form-data para permitir upload de arquivos #}
+            <form method="POST" enctype="multipart/form-data" class="formulario">
+
+                {# ===== Dados principais ===== #}
+                <div class="campo">
+                    <label for="titulo" class="campo-label">Título do livro</label>
+                    <div class="campo-input-wrap">
+                        <i class="ph ph-book campo-icone"></i>
+                        <input type="text" id="titulo" name="titulo"
+                               value="{{ dados.titulo or '' }}"
+                               class="campo-input"
+                               placeholder="Ex: Dom Casmurro"
+                               required autofocus>
+                    </div>
+                </div>
+
+                <div class="grade-2">
+                    <div class="campo">
+                        <label for="autor" class="campo-label">Autor</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-user campo-icone"></i>
+                            <input type="text" id="autor" name="autor"
+                                   value="{{ dados.autor or '' }}"
+                                   class="campo-input"
+                                   placeholder="Ex: Machado de Assis"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="editora" class="campo-label">Editora</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-buildings campo-icone"></i>
+                            <input type="text" id="editora" name="editora"
+                                   value="{{ dados.editora or '' }}"
+                                   class="campo-input"
+                                   placeholder="Ex: Companhia das Letras"
+                                   required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grade-3">
+                    <div class="campo">
+                        <label for="ano_publicacao" class="campo-label">Ano de publicação</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-calendar campo-icone"></i>
+                            <input type="number" id="ano_publicacao" name="ano_publicacao"
+                                   value="{{ dados.ano_publicacao or '' }}"
+                                   class="campo-input"
+                                   placeholder="Ex: 1899"
+                                   min="1000" max="2100"
+                                   required>
+                        </div>
+                    </div>
+
+                    <div class="campo">
+                        <label for="codigo" class="campo-label">Código interno</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-hash campo-icone"></i>
+                            <input type="text" id="codigo" name="codigo"
+                                   value="{{ dados.codigo or '' }}"
+                                   class="campo-input"
+                                   placeholder="Ex: LIT-001"
+                                   required>
+                        </div>
+                        <small class="campo-ajuda">Código único do acervo</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="categoria" class="campo-label">Categoria</label>
+                        <div class="campo-input-wrap">
+                            <i class="ph ph-tag campo-icone"></i>
+                            <input type="text" id="categoria" name="categoria"
+                                   value="{{ dados.categoria or '' }}"
+                                   class="campo-input"
+                                   placeholder="Ex: Literatura Brasileira"
+                                   list="lista-categorias"
+                                   required>
+                        </div>
+                        <datalist id="lista-categorias">
+                            <option value="Literatura Brasileira">
+                            <option value="Literatura Estrangeira">
+                            <option value="Didático">
+                            <option value="Infantil">
+                            <option value="Juvenil">
+                            <option value="Poesia">
+                            <option value="História">
+                            <option value="Ciências">
+                            <option value="Biografia">
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="campo">
+                    <label for="descricao" class="campo-label">
+                        Sinopse <span class="campo-opcional">(opcional)</span>
+                    </label>
+                    <textarea id="descricao" name="descricao"
+                              class="campo-input campo-textarea"
+                              rows="4"
+                              placeholder="Uma breve descrição ou sinopse do livro...">{{ dados.descricao or '' }}</textarea>
+                </div>
+
+                {# ===== Upload de arquivos ===== #}
+                <div class="card-secao-cabecalho" style="margin-top: 1rem;">
+                    <h3><i class="ph ph-upload-simple"></i> Arquivos do livro</h3>
+                    <p>Envie o PDF do livro e a imagem da capa. Formatos aceitos: PDF (livro), PNG/JPG/WEBP (capa).</p>
+                </div>
+
+                <div class="grade-2">
+                    <div class="campo">
+                        <label for="arquivo_pdf" class="campo-label">
+                            Arquivo PDF
+                            {% if modo == 'editar' and livro.arquivo_pdf %}
+                                <span class="campo-opcional">(deixe em branco para manter o atual)</span>
+                            {% endif %}
+                        </label>
+                        <div class="campo-upload">
+                            <input type="file" id="arquivo_pdf" name="arquivo_pdf"
+                                   accept="application/pdf"
+                                   class="campo-upload-input">
+                            <label for="arquivo_pdf" class="campo-upload-label">
+                                <i class="ph ph-file-pdf"></i>
+                                <span class="campo-upload-texto">
+                                    {% if modo == 'editar' and livro.arquivo_pdf %}
+                                        Substituir PDF
+                                    {% else %}
+                                        Escolher PDF
+                                    {% endif %}
+                                </span>
+                                <span class="campo-upload-nome"></span>
+                            </label>
+                        </div>
+                        <small class="campo-ajuda">Tamanho máximo: 50 MB</small>
+                    </div>
+
+                    <div class="campo">
+                        <label for="capa" class="campo-label">
+                            Capa do livro
+                            {% if modo == 'editar' and livro.capa %}
+                                <span class="campo-opcional">(deixe em branco para manter a atual)</span>
+                            {% endif %}
+                        </label>
+                        <div class="campo-upload">
+                            <input type="file" id="capa" name="capa"
+                                   accept="image/png,image/jpeg,image/webp"
+                                   class="campo-upload-input">
+                            <label for="capa" class="campo-upload-label">
+                                <i class="ph ph-image"></i>
+                                <span class="campo-upload-texto">
+                                    {% if modo == 'editar' and livro.capa %}
+                                        Substituir capa
+                                    {% else %}
+                                        Escolher capa
+                                    {% endif %}
+                                </span>
+                                <span class="campo-upload-nome"></span>
+                            </label>
+                        </div>
+                        <small class="campo-ajuda">PNG, JPG ou WEBP</small>
+                    </div>
+                </div>
+
+                {# Se estiver editando, mostra os arquivos atuais #}
+                {% if modo == 'editar' %}
+                    <div class="arquivos-atuais">
+                        {% if livro.arquivo_pdf %}
+                            <div class="arquivo-atual">
+                                <i class="ph-fill ph-file-pdf"></i>
+                                <span>PDF atual: <code>{{ livro.arquivo_pdf[:20] }}...</code></span>
+                            </div>
+                        {% endif %}
+                        {% if livro.capa %}
+                            <div class="arquivo-atual">
+                                <img src="{{ url_for('static', filename='uploads/capas/' + livro.capa) }}"
+                                     alt="Capa atual">
+                                <span>Capa atual</span>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                <div class="formulario-acoes">
+                    <a href="{{ url_for('livros.listar') }}" class="botao botao-secundario">
+                        Cancelar
+                    </a>
+                    <button type="submit" class="botao botao-primario">
+                        <i class="ph ph-floppy-disk"></i>
+                        {% if modo == 'novo' %}
+                            Cadastrar livro
+                        {% else %}
+                            Salvar alterações
+                        {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block js_extra %}
+<script src="{{ url_for('static', filename='js/upload.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block titulo %}Lendo: {{ livro.titulo }} - SIGEOB{% endblock %}
+
+{% block css_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/leitor.css') }}">
+{% endblock %}
+
+{% block conteudo %}
+
+<div class="leitor-app"
+     data-livro-id="{{ livro.id }}"
+     data-pdf-url="{{ url_for('leitura.servir_pdf', livro_id=livro.id) }}"
+     data-pagina-inicial="{{ progresso.pagina_atual }}">
+
+    {# ===== Barra superior do leitor ===== #}
+    <div class="leitor-barra">
+        <div class="leitor-barra-esquerda">
+            <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}"
+               class="leitor-botao" title="Sair do leitor">
+                <i class="ph ph-x"></i>
+            </a>
+            <div class="leitor-info">
+                <h1>{{ livro.titulo }}</h1>
+                <small>{{ livro.autor }}</small>
+            </div>
+        </div>
+
+        <div class="leitor-barra-centro">
+            <button class="leitor-botao" id="btn-anterior" title="Página anterior">
+                <i class="ph ph-caret-left"></i>
+            </button>
+
+            <div class="leitor-paginas">
+                <input type="number" id="pagina-atual-input" value="{{ progresso.pagina_atual }}" min="1">
+                <span>/</span>
+                <span id="total-paginas">—</span>
+            </div>
+
+            <button class="leitor-botao" id="btn-proxima" title="Próxima página">
+                <i class="ph ph-caret-right"></i>
+            </button>
+        </div>
+
+        <div class="leitor-barra-direita">
+            <button class="leitor-botao" id="btn-diminuir" title="Diminuir zoom">
+                <i class="ph ph-minus"></i>
+            </button>
+            <span id="zoom-valor">100%</span>
+            <button class="leitor-botao" id="btn-aumentar" title="Aumentar zoom">
+                <i class="ph ph-plus"></i>
+            </button>
+
+            <form method="POST"
+                  action="{{ url_for('leitura.finalizar', livro_id=livro.id) }}"
+                  class="leitor-form-finalizar">
+                <button type="submit" class="botao botao-primario botao-finalizar">
+                    <i class="ph ph-check-circle"></i>
+                    <span>Concluir</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    {# ===== Barra de progresso ===== #}
+    <div class="leitor-progresso">
+        <div class="leitor-progresso-barra" id="progresso-barra" style="width: 0%"></div>
+    </div>
+
+    {# ===== Área de leitura ===== #}
+    <div class="leitor-conteudo">
+        {# Indicador de carregamento #}
+        <div class="leitor-loading" id="leitor-loading">
+            <div class="spinner"></div>
+            <p>Carregando livro...</p>
+        </div>
+
+        {# Canvas onde o PDF é renderizado #}
+        <div class="leitor-canvas-wrap" id="canvas-wrap" style="display:none;">
+            <canvas id="pdf-canvas"></canvas>
+        </div>
+
+        {# Mensagem de erro #}
+        <div class="leitor-erro" id="leitor-erro" style="display:none;">
+            <i class="ph ph-warning-circle"></i>
+            <h3>Erro ao carregar o livro</h3>
+            <p id="leitor-erro-msg">Não foi possível abrir este arquivo.</p>
+            <a href="{{ url_for('livros.detalhes', livro_id=livro.id) }}" class="botao botao-secundario">
+                Voltar ao livro
+            </a>
+        </div>
+    </div>
+
+    {# ===== Indicador de salvamento ===== #}
+    <div class="leitor-indicador-save" id="indicador-save">
+        <i class="ph ph-check"></i>
+        <span>Progresso salvo</span>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block js_extra %}
+{# Biblioteca PDF.js do Mozilla, via CDN #}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script>
+    // Configura o worker do PDF.js (necessário para funcionar)
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+        'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+</script>
+<script src="{{ url_for('static', filename='js/leitor.js') }}"></script>
+{% endblock %}

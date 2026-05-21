@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block titulo %}Erro no servidor - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-erro">
+    <div class="container">
+        <div class="erro-conteudo">
+            <div class="erro-codigo">500</div>
+            <i class="ph ph-warning-circle erro-icone"></i>
+            <h1 class="erro-titulo">Algo deu errado</h1>
+            <p class="erro-texto">
+                Ocorreu um erro inesperado no servidor. Nossa equipe foi notificada.
+                Por favor, tente novamente em alguns instantes.
+            </p>
+            <div class="erro-acoes">
+                <a href="{{ url_for('principal.home') }}" class="botao botao-primario botao-grande">
+                    <i class="ph ph-house"></i>
+                    Voltar ao início
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

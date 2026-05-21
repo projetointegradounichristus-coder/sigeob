@@ -1,0 +1,84 @@
+/* ================================================================
+   SIGEOB - Complementos finais (Etapa 5)
+   Estilos da home com destaques + acessibilidade
+   ================================================================ */
+
+
+/* ===== ACESSIBILIDADE: link "pular para conteúdo" ===== */
+/* Fica escondido até receber foco pelo teclado (Tab) */
+.pular-conteudo {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    z-index: 9999;
+    background-color: var(--cor-primaria);
+    color: var(--cor-fundo-alt);
+    padding: var(--espaco-3) var(--espaco-5);
+    border-radius: 0 0 var(--raio-md) 0;
+    font-size: var(--texto-sm);
+    font-weight: 600;
+}
+
+.pular-conteudo:focus {
+    left: 0;
+    color: var(--cor-fundo-alt);
+}
+
+/* Realce de foco visível para navegação por teclado */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid var(--cor-destaque);
+    outline-offset: 2px;
+}
+
+
+/* ===== HOME: títulos de seção alinhados à esquerda ===== */
+.secao-titulo-esquerda {
+    text-align: left;
+    margin-left: 0;
+    margin-right: 0;
+    max-width: none;
+    margin-bottom: var(--espaco-8);
+}
+
+
+/* ===== HOME: botão "ver mais" centralizado ===== */
+.secao-ver-mais {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--espaco-8);
+}
+
+
+/* ===== Animação suave de entrada (respeitando preferências) ===== */
+@media (prefers-reduced-motion: no-preference) {
+    .card-livro,
+    .card-recurso,
+    .dash-card {
+        animation: surgir 400ms ease backwards;
+    }
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Quem prefere menos movimento não vê animações */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}

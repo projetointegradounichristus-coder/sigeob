@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block titulo %}Página não encontrada - SIGEOB{% endblock %}
+
+{% block conteudo %}
+
+<section class="pagina-erro">
+    <div class="container">
+        <div class="erro-conteudo">
+            <div class="erro-codigo">404</div>
+            <i class="ph ph-book-open erro-icone"></i>
+            <h1 class="erro-titulo">Página não encontrada</h1>
+            <p class="erro-texto">
+                A página que você procura não existe ou foi movida.
+                Que tal voltar e explorar nosso acervo?
+            </p>
+            <div class="erro-acoes">
+                <a href="{{ url_for('principal.home') }}" class="botao botao-primario botao-grande">
+                    <i class="ph ph-house"></i>
+                    Voltar ao início
+                </a>
+                <a href="{{ url_for('livros.listar') }}" class="botao botao-secundario botao-grande">
+                    <i class="ph ph-books"></i>
+                    Ver o acervo
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
