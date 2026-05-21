@@ -8,11 +8,14 @@ psycopg2-binary==2.9.9
 # Migrations de banco de dados
 Flask-Migrate==4.0.7
 
-# Autenticação e sessão (será usado na Etapa 2)
+# Autenticação e sessão
 Flask-Login==0.6.3
 
 # Variáveis de ambiente
 python-dotenv==1.0.1
 
-# Hash de senha (já vem com Flask)
+# Hash de senha
 Werkzeug==3.0.3
+
+# Servidor de produção (usado pelo Render)
+gunicorn==21.2.0
