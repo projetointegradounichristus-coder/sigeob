@@ -1,6 +1,6 @@
 # SIGEOB — Sistema de Gerenciamento Online de Biblioteca
 
-Biblioteca virtual para escolas publicas. Projeto Integrador do curso de Analise e Desenvolvimento de Sistemas — Centro Universitario Christus, 2026.
+Biblioteca virtual para escolas publicas. Projeto Integrado do curso de Analise e Desenvolvimento de Sistemas - Centro Universitario Christus, 2026.
 
 **Autor:** Daniel Nogueira Brayner
 
@@ -172,7 +172,7 @@ sigeob/
 |----|-----------|--------|
 | RN001 | Senha forte (8+ chars, maiuscula, minuscula, especial) | Atendido |
 | RN002 | Salvamento automatico de progresso | Atendido |
-| RN003 | Limitacao de copia (direitos autorais) | Atendido |
+| RN003 | Limitacao de copia (direitos autorais) | Não atendido |
 | RN004 | Nao permitir livros duplicados | Atendido |
 | RN005 | Avaliacao por estrelas (1 a 5) | Atendido |
 
